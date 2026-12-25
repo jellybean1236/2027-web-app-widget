@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>2027 Daily Calendar</title>
+
+  <!-- iPhone PWA / Home Screen Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="2027 Daily" />
+  <meta name="theme-color" content="#0F172A" />
+
+  <!-- Fonts: Clean Devanagari + Editorial Serif + Modern Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --text-primary: #FFFFFF;
+      --text-secondary: rgba(255, 255, 255, 0.86);
+      --text-muted: rgba(255, 255, 255, 0.68);
+      --glass-bg: rgba(15, 23, 42, 0.38);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --gold: #F5C542;
+      --gold-soft: rgba(245, 197, 66, 0.22);
+      --surface-dark: rgba(15, 23, 42, 0.86);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-primary);
+      background-color: #0F172A;
+      overflow-x: hidden;
+    }
+
+    /* Full-bleed Momentum Landscape Layer */
+    .bg-photo {
+      position: fixed;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      transition: background-image 0.8s ease-in-out, opacity 0.6s ease;
+      z-index: 0;
+      transform: scale(1.02);
+    }
+
+    /* Cinematic gradient scrim for crisp text legibility */
+    .bg-scrim {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(15, 23, 42, 0.25) 0%, rgba(15, 23, 42, 0.62) 100%),
+        linear-gradient(180deg, rgba(15, 23, 42, 0.42) 0%, rgba(15, 23, 42, 0.28) 45%, rgba(15, 23, 42, 0.72) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Main Full-Viewport Dashboard Layout */
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      padding: env(safe-area-inset-top, 16px) 20px env(safe-area-inset-bottom, 20px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Top Bar */
+    .topbar {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      gap: 12px;
+    }
+
+    .date-pill {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .icon-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Center Hero (Momentum Style) */
+    .center-stage {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      padding: 16px 8px;
+    }
+
+    .live-clock {
+      font-size: clamp(64px, 16vw, 136px);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 0.95;
+      color: var(--text-primary);
+      text-shadow: 0 4px 28px rgba(0, 0, 0, 0.35);
+      user-select: none;
+    }
+
+    .greeting-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .date-sub {
+      font-size: clamp(16px, 3vw, 22px);
+      font-weight: 400;
+      color: var(--text-secondary);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Holiday / Special Badges */
+    .stamps-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .seal {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+      font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+    }
+
+    .seal.gold {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: #FFF4CC;
+    }
+
+    /* Daily Quote Focus Block */
+    .quote-focus {
+      margin-top: 18px;
+      padding: 18px 22px;
+      max-width: 680px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quote-nepali {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      font-size: clamp(22px, 4.5vw, 30px);
+      line-height: 1.5;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.55);
+      margin: 0;
+    }
+
+    .quote-divider {
+      width: 36px;
+      height: 1.5px;
+      background: rgba(255, 255, 255, 0.45);
+      border-radius: 1px;
+    }
+
+    .is-birthday .quote-divider {
+      background: var(--gold);
+    }
+
+    .quote-english {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(19px, 3.6vw, 24px);
+      line-height: 1.4;
+      color: var(--text-secondary);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+      margin: 0;
+    }
+
+    .theme-text {
+      font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      margin-top: 4px;
+    }
+
+    /* Bottom Dock */
+    .bottom-bar {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 6px;
+    }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .nav-btn:active {
+      transform: scale(0.95);
+    }
+
+    .nav-btn.saved {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      color: #FFF4CC;
+    }
+
+    .footer-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+
+    .location-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      padding: 0;
+    }
+
+    .location-tag:hover {
+      color: var(--text-primary);
+    }
+
+    /* Drawer / Modal */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer {
+      width: 100%;
+      max-width: 460px;
+      max-height: 78vh;
+      background: var(--surface-dark);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 16px;
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      color: var(--text-primary);
+    }
+
+    .drawer-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .drawer-body {
+      padding: 12px 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 6px;
+    }
+
+    .search-input::placeholder {
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    .month-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .pill {
+      padding: 6px 4px;
+      text-align: center;
+      font-size: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: #FFFFFF;
+      color: #0F172A;
+      border-color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .list-item {
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .list-item-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .list-item-top .bday {
+      color: var(--gold);
+    }
+
+    .list-item-top .holiday {
+      color: #A7F3D0;
+    }
+
+    .list-item-np {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      padding: 20px 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-photo" id="bgPhoto"></div>
+  <div class="bg-scrim"></div>
+
+  <div class="app-shell" id="appShell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="date-pill" id="topMeta">DAY 001 / 372</div>
+      <div class="icon-actions">
+        <button class="icon-btn" id="btnSwitchBg" title="Change landscape">↻</button>
+        <button class="icon-btn" id="btnBirthday" title="Jump to Oct 14 (Shree's Birthday)">★</button>
+        <button class="icon-btn" id="btnSearch" title="Browse & Search">⌕</button>
+        <button class="icon-btn" id="btnFavs" title="Saved Favorites">♡</button>
+      </div>
+    </header>
+
+    <!-- Center Momentum Focus Stage -->
+    <main class="center-stage">
+      <div class="live-clock" id="liveClock">19:54</div>
+      <div class="greeting-row">
+        <span class="date-sub" id="dateDisplay">Friday, January 1, 2027</span>
+      </div>
+      <div class="stamps-row" id="stampsRow"></div>
+
+      <section class="quote-focus">
+        <p class="quote-nepali" id="quoteNepali">Loading daily quote…</p>
+        <div class="quote-divider"></div>
+        <p class="quote-english" id="quoteEnglish"></p>
+        <div class="theme-text" id="themeText"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Controls & Location Credit -->
+    <footer class="bottom-bar">
+      <nav class="nav-bar">
+        <button class="nav-btn" id="btnPrev">← Prev</button>
+        <button class="nav-btn" id="btnToday">Today</button>
+        <button class="nav-btn" id="btnSaveFav">♡ Save</button>
+        <button class="nav-btn" id="btnNext">Next →</button>
+      </nav>
+      <div class="footer-meta">
+        <button class="location-tag" id="locationBtn" title="Tap to switch landscape">
+          <span id="locationText">Annapurna, Nepal</span>
+        </button>
+        <span>2027 · २०८४</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Browse / Search / Favorites Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <div class="drawer">
+      <div class="drawer-header">
+        <span id="drawerTitle">Browse 2027</span>
+        <button class="icon-btn" id="btnCloseDrawer" style="width:28px;height:28px;font-size:12px;">✕</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // 30 Curated Nepal & Hong Kong Landscape Backgrounds (with multi-layer fallback so background never goes blank)
+    const LANDSCAPES = [
+      // Nepal (15)
+      { name: "Annapurna Sanctuary, Nepal", region: "Nepal", url: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1920&q=80" },
+      { name: "Pokhara & Phewa Lake, Nepal", region: "Nepal", url: "https://images.unsplash.com/photo-1605640840605-14ac1855827b?auto=format&fit=crop&w=1920&q=80" },
+      { name: "Everest Region, Nepal", region: "Nepal", url: "https://images.unsplash.com/photo-1516302752625-fcc3c50ae61f?auto=format&fit=crop&w=1920&q=80" },
+      { name: "Machapuchare (Fishtail), Nepal", region: "Nepal", url: "https://images.unsplash.com/photo-1533130061792-64b345e4a833?auto=format&fit=crop&w=1920&q=80" },
+      { name: "Ama Dablam Ridge, Nepal", region: "Nepal", url: "https://images.unsplash.com/photo-1585409677983-0f6c41ca9c3b?auto=format&fit=crop&w=1920&q=80" },
+      { name: "Kathmandu Valley Mist, Nepal", region: "Nepal", url: "https://images.unsplash.com/photo-1558799401-1dcba79834c2?auto=format&fit=crop&w=1920&q=80" },
+      { name: "Gokyo Lakes, Solukhumbu, Nepal", region: "Nepal", url: "https://images.unsplash.com/photo-1526772662000-3f88f10405ff?auto=format&fit=crop&w=1920&q=80" },
+      { name: "Poon Hill Sunrise, Nepal", region: "Nepal", url: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1920&q=80" },
+      { name: "Langtang Valley, Nepal", region: "Nepal", url: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1920&q=80" },
+      { name: "Mustang Highlands, Nepal", region: "Nepal", url: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1920&q=80" },
+      { name: "Sarangkot Dawn, Pokhara, Nepal", region: "Nepal", url: "https://images.unsplash.com/photo-1486870591958-9b9d0d1dda99?auto=format&fit=crop&w=1920&q=80" },
+      { name: "Namche Bazaar Trail, Nepal", region: "Nepal", url: "https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=1920&q=80" },
+      { name: "Manaslu Circuit, Nepal", region: "Nepal", url: "https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?auto=format&fit=crop&w=1920&q=80" },
+      { name: "Begnas Lake, Kaski, Nepal", region: "Nepal", url: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1920&q=80" },
+      { name: "Dhaulagiri Peaks, Nepal", region: "Nepal", url: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1920&q=80" },
+
+      // Hong Kong (15)
+      { name: "Victoria Harbour, Hong Kong", region: "Hong Kong", url: "https://images.unsplash.com/photo-1506970845246-18f21d533b20?auto=format&fit=crop&w=1920&q=80" },
+      { name: "Dragon's Back & Coast, Hong Kong", region: "Hong Kong", url: "https://images.unsplash.com/photo-1518599807935-37015b9cefcb?auto=format&fit=crop&w=1920&q=80" },
+      { name: "Lion Rock Sunset, Hong Kong", region: "Hong Kong", url: "https://images.unsplash.com/photo-1536599018102-9f803c140fc1?auto=format&fit=crop&w=1920&q=80" },
+      { name: "The Peak Twilight, Hong Kong", region: "Hong Kong", url: "https://images.unsplash.com/photo-1513622470522-26c3c8a854bc?auto=format&fit=crop&w=1920&q=80" },
+      { name: "Lantau Island Peaks, Hong Kong", region: "Hong Kong", url: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=80" },
+      { name: "Sai Kung Peninsula, Hong Kong", region: "Hong Kong", url: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80" },
+      { name: "Tai O Fishing Village, Hong Kong", region: "Hong Kong", url: "https://images.unsplash.com/photo-1532274402911-5a369e4c4bb5?auto=format&fit=crop&w=1920&q=80" },
+      { name: "Repulse Bay Horizon, Hong Kong", region: "Hong Kong", url: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1920&q=80" },
+      { name: "Kowloon Peak Dusk, Hong Kong", region: "Hong Kong", url: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1920&q=80" },
+      { name: "High Island Reservoir, Hong Kong", region: "Hong Kong", url: "https://images.unsplash.com/photo-1439066615861-d1af74d74000?auto=format&fit=crop&w=1920&q=80" },
+      { name: "Tsim Sha Tsui Promenade, Hong Kong", region: "Hong Kong", url: "https://images.unsplash.com/photo-1514924013411-cbf25faa35bb?auto=format&fit=crop&w=1920&q=80" },
+      { name: "Sunset Peak (Tai Tung Shan), Hong Kong", region: "Hong Kong", url: "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?auto=format&fit=crop&w=1920&q=80" },
+      { name: "Clear Water Bay, Hong Kong", region: "Hong Kong", url: "https://images.unsplash.com/photo-1505142468610-359e7d316be0?auto=format&fit=crop&w=1920&q=80" },
+      { name: "Central & Harbour Lights, Hong Kong", region: "Hong Kong", url: "https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1920&q=80" },
+      { name: "Tai Mo Shan Cloud Sea, Hong Kong", region: "Hong Kong", url: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1920&q=80" }
+    ];
+
+    const MONTH_NAMES = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+    const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const WEEKDAY_FULL = {
+      Sun: "Sunday", Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday",
+      Thu: "Thursday", Fri: "Friday", Sat: "Saturday"
+    };
+
+    let quotes = [];
+    let currentIndex = 0;
+    let bgIndex = 0;
+    let favs = JSON.parse(localStorage.getItem("shree_2027_favs") || "[]");
+
+    const bgPhotoEl = document.getElementById("bgPhoto");
+    const locationTextEl = document.getElementById("locationText");
+    const appShellEl = document.getElementById("appShell");
+    const topMetaEl = document.getElementById("topMeta");
+    const liveClockEl = document.getElementById("liveClock");
+    const dateDisplayEl = document.getElementById("dateDisplay");
+    const stampsRowEl = document.getElementById("stampsRow");
+    const quoteNepaliEl = document.getElementById("quoteNepali");
+    const quoteEnglishEl = document.getElementById("quoteEnglish");
+    const themeTextEl = document.getElementById("themeText");
+    const btnSaveFav = document.getElementById("btnSaveFav");
+
+    function applyBackground(idx, attempt = 0) {
+      bgIndex = (idx + LANDSCAPES.length) % LANDSCAPES.length;
+      const item = LANDSCAPES[bgIndex];
+      const img = new Image();
+      img.onload = () => {
+        bgPhotoEl.style.backgroundImage = `url('${item.url}')`;
+        locationTextEl.textContent = item.name;
+      };
+      img.onerror = () => {
+        if (attempt < LANDSCAPES.length) {
+          applyBackground(bgIndex + 1, attempt + 1);
+        }
+      };
+      img.src = item.url;
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const hrs = String(now.getHours()).padStart(2, "0");
+      const mins = String(now.getMinutes()).padStart(2, "0");
+      liveClockEl.textContent = `${hrs}:${mins}`;
+    }
+
+    function getTodayIndex() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      const iso = `${y}-${m}-${d}`;
+      let idx = quotes.findIndex(q => q.isoDate === iso);
+      if (idx >= 0) return idx;
+      const key = `${MONTH_SHORT[now.getMonth()]} ${now.getDate()}`;
+      idx = quotes.findIndex(q => q.date === key);
+      return idx >= 0 ? idx : 0;
+    }
+
+    function getBadgeItems(entry) {
+      if (entry.markerType === "GOLD FOIL / BIG DAY") {
+        return [{ text: "★ श्रीको जन्मदिन · Shree's Birthday", cls: "gold" }];
+      }
+
+      const items = [];
+      const personal = (entry.personalEn || "").trim();
+      const hk = (entry.hkHolidayEn || "").trim();
+      const np = (entry.nepalHolidayEn || "").trim();
+
+      if (personal) items.push({ text: `♥ ${personal}`, cls: "" });
+
+      if (hk && np) {
+        if (hk.toLowerCase() === np.toLowerCase()) {
+          items.push({ text: `${hk} · HK & Nepal`, cls: "" });
+        } else {
+          items.push({ text: `HK · ${hk}`, cls: "" });
+          items.push({ text: `NP · ${np}`, cls: "" });
+        }
+      } else if (hk) {
+        items.push({ text: `HK · ${hk}`, cls: "" });
+      } else if (np) {
+        items.push({ text: `NP · ${np}`, cls: "" });
+      }
+
+      const seen = new Set();
+      return items.filter(item => {
+        const key = item.text.toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+
+    function renderDay(index) {
+      if (!quotes.length) return;
+      currentIndex = (index + quotes.length) % quotes.length;
+      const entry = quotes[currentIndex];
+
+      const isBirthday = entry.markerType === "GOLD FOIL / BIG DAY";
+      appShellEl.classList.toggle("is-birthday", isBirthday);
+
+      const parts = entry.date.split(" ");
+      const dayNum = parts[1] || entry.day;
+      const fullWeekday = WEEKDAY_FULL[entry.weekday] || entry.weekday;
+
+      topMetaEl.textContent = `DAY ${String(entry.day).padStart(3, "0")} / 372`;
+      dateDisplayEl.textContent = `${fullWeekday}, ${entry.month} ${dayNum}, 2027`;
+
+      // Rotate landscape photo smoothly per day
+      applyBackground(entry.day % LANDSCAPES.length);
+
+      stampsRowEl.innerHTML = "";
+      getBadgeItems(entry).forEach(item => {
+        const s = document.createElement("span");
+        s.className = `seal ${item.cls}`.trim();
+        s.textContent = item.text;
+        stampsRowEl.appendChild(s);
+      });
+
+      quoteNepaliEl.textContent = entry.nepaliQuote;
+      quoteEnglishEl.textContent = entry.englishRef;
+      themeTextEl.textContent = entry.monthlyTheme;
+
+      const isSaved = favs.includes(entry.day);
+      btnSaveFav.classList.toggle("saved", isSaved);
+      btnSaveFav.textContent = isSaved ? "♥ Saved" : "♡ Save";
+    }
+
+    function openDrawer(mode) {
+      const backdrop = document.getElementById("drawerBackdrop");
+      const title = document.getElementById("drawerTitle");
+      const body = document.getElementById("drawerBody");
+      body.innerHTML = "";
+
+      if (mode === "search") {
+        title.textContent = "Browse & Search 2027";
+        const input = document.createElement("input");
+        input.className = "search-input";
+        input.placeholder = "Search Nepali, English, holiday, or date…";
+        body.appendChild(input);
+
+        const pills = document.createElement("div");
+        pills.className = "month-pills";
+        let activeMonth = quotes[currentIndex]?.month || "January";
+        body.appendChild(pills);
+
+        const results = document.createElement("div");
+        results.style.display = "flex";
+        results.style.flexDirection = "column";
+        results.style.gap = "8px";
+        body.appendChild(results);
+
+        const renderList = (query = "") => {
+          results.innerHTML = "";
+          const q = query.trim().toLowerCase();
+          const filtered = quotes.filter(item => {
+            if (!q) return item.month === activeMonth;
+            return (
+              item.date.toLowerCase().includes(q) ||
+              item.nepaliQuote.toLowerCase().includes(q) ||
+              item.englishRef.toLowerCase().includes(q) ||
+              (item.hkHolidayEn || "").toLowerCase().includes(q) ||
+              (item.nepalHolidayEn || "").toLowerCase().includes(q) ||
+              (item.personalEn || "").toLowerCase().includes(q)
+            );
+          });
+
+          if (!filtered.length) {
+            results.innerHTML = `<div class="empty-msg">No matching days found.</div>`;
+            return;
+          }
+
+          filtered.forEach(item => {
+            const card = document.createElement("div");
+            card.className = "list-item";
+            const badges = getBadgeItems(item);
+            const badgeHtml = badges.length
+              ? `<span class="${item.markerType === "GOLD FOIL / BIG DAY" ? "bday" : "holiday"}">${badges.map(b => b.text).join(" · ")}</span>`
+              : "";
+            card.innerHTML = `
+              <div class="list-item-top">
+                <span>${item.date} · ${item.weekday}</span>
+                ${badgeHtml}
+              </div>
+              <div class="list-item-np">${item.nepaliQuote}</div>
+            `;
+            card.onclick = () => {
+              renderDay(item.day - 1);
+              backdrop.classList.remove("open");
+            };
+            results.appendChild(card);
+          });
+        };
+
+        MONTH_NAMES.forEach((m, i) => {
+          const p = document.createElement("div");
+          p.className = `pill ${m === activeMonth ? "active" : ""}`;
+          p.textContent = MONTH_SHORT[i];
+          p.onclick = () => {
+            activeMonth = m;
+            input.value = "";
+            pills.querySelectorAll(".pill").forEach(el => el.classList.remove("active"));
+            p.classList.add("active");
+            renderList("");
+          };
+          pills.appendChild(p);
+        });
+
+        input.oninput = () => renderList(input.value);
+        renderList("");
+      } else if (mode === "favs") {
+        title.textContent = `Saved Favorites (${favs.length})`;
+        if (!favs.length) {
+          body.innerHTML = `<div class="empty-msg">Tap "Save" on any quote to keep it here.</div>`;
+        } else {
+          favs
+            .map(d => quotes.find(q => q.day === d))
+            .filter(Boolean)
+            .forEach(item => {
+              const card = document.createElement("div");
+              card.className = "list-item";
+              card.innerHTML = `
+                <div class="list-item-top"><span>${item.date} · ${item.weekday}</span><span>Day ${item.day}</span></div>
+                <div class="list-item-np">${item.nepaliQuote}</div>
+              `;
+              card.onclick = () => {
+                renderDay(item.day - 1);
+                backdrop.classList.remove("open");
+              };
+              body.appendChild(card);
+            });
+        }
+      }
+
+      backdrop.classList.add("open");
+    }
+
+    // Event bindings
+    document.getElementById("btnPrev").onclick = () => renderDay(currentIndex - 1);
+    document.getElementById("btnNext").onclick = () => renderDay(currentIndex + 1);
+    document.getElementById("btnToday").onclick = () => renderDay(getTodayIndex());
+    document.getElementById("btnSwitchBg").onclick = () => applyBackground(bgIndex + 1);
+    document.getElementById("locationBtn").onclick = () => applyBackground(bgIndex + 1);
+    document.getElementById("btnBirthday").onclick = () => {
+      const idx = quotes.findIndex(q => q.date === "Oct 14");
+      if (idx >= 0) renderDay(idx);
+    };
+    document.getElementById("btnSearch").onclick = () => openDrawer("search");
+    document.getElementById("btnFavs").onclick = () => openDrawer("favs");
+    document.getElementById("btnCloseDrawer").onclick = () => document.getElementById("drawerBackdrop").classList.remove("open");
+    document.getElementById("drawerBackdrop").onclick = (e) => {
+      if (e.target.id === "drawerBackdrop") e.currentTarget.classList.remove("open");
+    };
+    btnSaveFav.onclick = () => {
+      const day = quotes[currentIndex]?.day;
+      if (!day) return;
+      if (favs.includes(day)) {
+        favs = favs.filter(d => d !== day);
+      } else {
+        favs.push(day);
+        favs.sort((a, b) => a - b);
+      }
+      localStorage.setItem("shree_2027_favs", JSON.stringify(favs));
+      renderDay(currentIndex);
+    };
+
+    // Start clock & load quotes.json
+    updateClock();
+    setInterval(updateClock, 15000);
+    applyBackground(0);
+
+    async function init() {
+      try {
+        const res = await fetch("./quotes.json");
+        if (!res.ok) throw new Error("Failed to load quotes.json");
+        quotes = await res.json();
+        renderDay(getTodayIndex());
+      } catch (err) {
+        quoteNepaliEl.textContent = "Could not load quotes.json";
+        quoteEnglishEl.textContent = "Make sure index.html and quotes.json are in the same folder on GitHub Pages.";
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
