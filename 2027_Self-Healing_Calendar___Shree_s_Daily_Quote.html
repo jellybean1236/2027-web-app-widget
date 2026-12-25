@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 好日曆 · Shree's Self-Healing Calendar</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Tiro Devanagari Nepali + Noto Sans Devanagari + Editorial Serif & Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tiro+Devanagari+Nepali:ital@0;1&display=swap" rel="stylesheet" />
+
+  <!-- SheetJS for importing 2027_Nepali_Self_Healing_Calendar_Master.xlsx -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+
+  <!-- Tailwind Configuration (好日曆tw Inspired Palette) -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            desk: '#EAE3D5',
+            rice: '#FAF7F2',
+            riceWarm: '#F6F2EA',
+            sumi: '#2C2A29',
+            warmGray: '#7A746E',
+            perforation: '#D5CEC2',
+            cinnabar: '#B85042',
+            cinnabarLight: '#F9ECEA',
+            sage: '#5B6E5C',
+            sageLight: '#EDF1ED',
+            ochre: '#B6893D',
+            gold: '#C9A227',
+            goldDeep: '#8F6F12',
+            goldLight: '#FBF4DE',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans Devanagari"', 'sans-serif'],
+            serif: ['"Playfair Display"', '"Tiro Devanagari Nepali"', 'serif'],
+            deva: ['"Noto Sans Devanagari"', '"Plus Jakarta Sans"', 'sans-serif'],
+            devaSerif: ['"Tiro Devanagari Nepali"', '"Playfair Display"', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Calm Desk Backdrop with Soft Organic Texture */
+    body {
+      background-color: #EAE3D5;
+      background-image:
+        radial-gradient(at 20% 20%, rgba(255, 255, 255, 0.35) 0px, transparent 55%),
+        radial-gradient(at 80% 80%, rgba(184, 80, 66, 0.04) 0px, transparent 50%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(44, 42, 41, 0.012) 0px,
+          rgba(44, 42, 41, 0.012) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+      color: #2C2A29;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* Rice-Paper Tear-Off Calendar Sheet */
+    .tear-sheet {
+      background-color: #FAF7F2;
+      background-image: radial-gradient(rgba(44, 42, 41, 0.028) 0.5px, transparent 0.5px);
+      background-size: 16px 16px;
+      box-shadow:
+        0 26px 55px -18px rgba(44, 42, 41, 0.18),
+        0 6px 16px -4px rgba(44, 42, 41, 0.08),
+        0 1px 0 rgba(255, 255, 255, 0.9) inset;
+      position: relative;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    /* Stacked Paper Sheet Effect Behind the Main Page */
+    .sheet-stack {
+      position: relative;
+    }
+    .sheet-stack::before,
+    .sheet-stack::after {
+      content: '';
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: -7px;
+      height: 14px;
+      background: #F4EFE6;
+      border: 1px solid #DFD8CA;
+      border-top: none;
+      border-radius: 0 0 18px 18px;
+      z-index: -1;
+      box-shadow: 0 6px 14px -4px rgba(44, 42, 41, 0.09);
+    }
+    .sheet-stack::after {
+      left: 16px;
+      right: 16px;
+      bottom: -13px;
+      background: #EDE7DC;
+      z-index: -2;
+    }
+
+    /* Subtle Tear-Off Perforation Line */
+    .perforation-line {
+      border-bottom: 1.5px dashed #D5CEC2;
+      position: relative;
+    }
+
+    /* Hanging Holes / Binding Staples */
+    .binding-hole {
+      width: 11px;
+      height: 11px;
+      border-radius: 9999px;
+      background-color: #EAE3D5;
+      box-shadow:
+        inset 0 2px 3px rgba(44, 42, 41, 0.22),
+        0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    /* Generous line height for Devanagari vowel signs */
+    .deva-quote {
+      line-height: 1.9;
+      word-break: keep-all;
+    }
+
+    /* Delicate Seal Stamp (印章風格) */
+    .seal-stamp {
+      border: 1.5px solid currentColor;
+      border-radius: 6px;
+      padding: 2px 9px;
+      letter-spacing: 0.04em;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+    }
+    .seal-stamp-rotated {
+      transform: rotate(-1.5deg);
+    }
+
+    /* Special Oct 14 Gold Foil Sheet */
+    .gold-foil-sheet {
+      background: linear-gradient(145deg, #FFFDF7 0%, #FBF4DE 48%, #FFF9E8 100%);
+      border: 1.5px solid rgba(201, 162, 39, 0.65);
+      box-shadow:
+        0 26px 60px -15px rgba(143, 111, 18, 0.24),
+        0 6px 20px -4px rgba(201, 162, 39, 0.16),
+        inset 0 0 36px rgba(255, 255, 255, 0.72);
+      overflow: hidden;
+    }
+    .gold-foil-sheet::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 50%;
+      height: 200%;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.55) 45%,
+        rgba(201, 162, 39, 0.18) 55%,
+        transparent 100%
+      );
+      transform: rotate(22deg);
+      animation: goldShimmer 6.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes goldShimmer {
+      0% { left: -60%; opacity: 0; }
+      18% { opacity: 1; }
+      45% { left: 120%; opacity: 0; }
+      100% { left: 120%; opacity: 0; }
+    }
+
+    /* Subtle Tear / Flip Animation */
+    .sheet-flip {
+      animation: tearTurn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes tearTurn {
+      0% { opacity: 0; transform: translateY(-8px) rotate(-0.6deg); }
+      100% { opacity: 1; transform: translateY(0) rotate(0deg); }
+    }
+
+    /* Celebratory Sparkles for Oct 14 */
+    .sparkle-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+      animation: sparkleFloat 1.4s ease-out forwards;
+    }
+    @keyframes sparkleFloat {
+      0% { opacity: 1; transform: translate(0, 0) scale(0.4) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.25) rotate(180deg); }
+    }
+
+    /* Smooth English Reference Toggle */
+    .translation-wrapper {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      opacity: 0;
+    }
+    .translation-wrapper.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .translation-inner {
+      overflow: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F4EFE8; }
+    ::-webkit-scrollbar-thumb { background: #D5CEC2; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #B8ABA0; }
+
+    .backdrop-blur-desk {
+      background-color: rgba(44, 42, 41, 0.28);
+      backdrop-filter: blur(4px);
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between selection:bg-cinnabarLight selection:text-sumi">
+
+  <!-- Discreet Top Navigation Bar -->
+  <header class="w-full max-w-3xl mx-auto px-4 sm:px-6 pt-5 pb-2 flex items-center justify-between gap-2">
+    <!-- Brand -->
+    <div class="flex items-center gap-2.5 cursor-pointer group" id="brandHomeBtn" title="Jump to Today">
+      <div class="w-7 h-7 rounded-md border-[1.5px] border-cinnabar text-cinnabar flex items-center justify-center font-serif text-xs font-bold tracking-tighter group-hover:bg-cinnabar group-hover:text-rice transition-colors">
+        27
+      </div>
+      <div class="leading-tight">
+        <h1 class="text-sm font-semibold tracking-tight text-sumi">2027 Self-Healing Calendar</h1>
+        <p class="text-[11px] text-warmGray font-medium">Shree's Daily Tear-Off · <span class="font-deva">श्रीको दैनिक वाणी</span></p>
+      </div>
+    </div>
+
+    <!-- Action Controls -->
+    <nav class="flex items-center gap-1.5">
+      <!-- Oct 14 Shortcut -->
+      <button id="jumpOct14Btn" class="px-2.5 py-1.5 rounded-lg bg-goldLight hover:bg-gold/25 border border-gold/50 text-goldDeep text-xs font-semibold flex items-center gap-1 transition-all active:scale-95" title="Jump to Oct 14 — Shree's Birthday">
+        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+        <span class="hidden sm:inline">Oct 14</span>
+      </button>
+
+      <!-- Today -->
+      <button id="todayBtn" class="px-2.5 py-1.5 rounded-lg bg-rice/80 hover:bg-rice border border-sumi/10 text-sumi text-xs font-medium transition-all active:scale-95">
+        Today
+      </button>
+
+      <!-- Search -->
+      <button id="openSearchBtn" class="p-1.5 rounded-lg bg-rice/80 hover:bg-rice border border-sumi/10 text-warmGray hover:text-sumi transition-all active:scale-95" title="Search quotes & holidays" aria-label="Search">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+
+      <!-- 12-Month Calendar -->
+      <button id="openCalendarBtn" class="p-1.5 rounded-lg bg-rice/80 hover:bg-rice border border-sumi/10 text-warmGray hover:text-sumi transition-all active:scale-95" title="Browse 2027 Calendar" aria-label="Calendar">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </button>
+
+      <!-- Favorites Drawer -->
+      <button id="openFavoritesBtn" class="relative p-1.5 rounded-lg bg-rice/80 hover:bg-rice border border-sumi/10 text-warmGray hover:text-cinnabar transition-all active:scale-95" title="Saved Favorites" aria-label="Favorites">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span id="favCountBadge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-cinnabar text-rice text-[10px] font-bold flex items-center justify-center">0</span>
+      </button>
+
+      <!-- Import Excel (.xlsx) -->
+      <button id="openSettingsBtn" class="p-1.5 rounded-lg bg-rice/80 hover:bg-rice border border-sumi/10 text-warmGray hover:text-sumi transition-all active:scale-95" title="Import 2027_Nepali_Self_Healing_Calendar_Master.xlsx" aria-label="Import Excel">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Stage: Centered Tear-Off Desk Calendar Sheet -->
+  <main class="flex-1 w-full max-w-lg mx-auto px-4 py-4 sm:py-6 flex flex-col items-center justify-center">
+
+    <!-- Subtle Status Indicator -->
+    <div class="mb-4 text-[11px] text-warmGray flex items-center gap-1.5 bg-rice/60 px-3 py-1 rounded-full border border-sumi/5">
+      <span class="w-1.5 h-1.5 rounded-full bg-sage"></span>
+      <span id="datasetStatusText">Sample dataset loaded · Import .xlsx for all 365 days</span>
+    </div>
+
+    <!-- Physical Tear-Off Calendar Stack -->
+    <div class="w-full sheet-stack">
+      <article id="quoteCard" class="w-full rounded-2xl border border-[#DFD8CA] tear-sheet sheet-flip overflow-hidden">
+
+        <!-- Top Binding Strip with Hanging Holes -->
+        <div class="bg-[#F3EEE4] px-6 py-3 flex items-center justify-between perforation-line">
+          <div class="flex items-center gap-2">
+            <span class="binding-hole"></span>
+          </div>
+          <span id="monthlyThemeLabel" class="text-[11px] sm:text-xs font-medium text-sage font-deva text-center tracking-wide">
+            सुरुवात र उज्यालो · Beginnings & Light
+          </span>
+          <div class="flex items-center gap-2">
+            <span class="binding-hole"></span>
+          </div>
+        </div>
+
+        <!-- Tear-Off Sheet Body -->
+        <div class="px-6 sm:px-9 pt-6 pb-7 flex flex-col">
+
+          <!-- Header Row: Year, Month (EN & NP), Weekday -->
+          <div class="flex items-baseline justify-between border-b border-sumi/10 pb-3">
+            <div class="flex items-baseline gap-2">
+              <span class="text-xs font-bold tracking-[0.16em] text-warmGray">2027</span>
+              <span id="monthLabelEn" class="text-sm font-semibold text-sumi uppercase tracking-wider">January</span>
+              <span id="monthLabelNp" class="text-xs text-warmGray font-deva">जनवरी</span>
+            </div>
+            <div id="weekdayLabel" class="text-xs sm:text-sm font-semibold tracking-wider uppercase text-sumi">
+              FRI · शुक्र
+            </div>
+          </div>
+
+          <!-- Hero Date Display (Classic Tear-Off Numeral) -->
+          <div class="py-5 sm:py-6 flex flex-col items-center justify-center border-b border-sumi/8">
+            <div id="heroDayNum" class="font-serif text-[5.5rem] sm:text-[6.8rem] leading-none font-bold tracking-tight text-sumi select-none">
+              1
+            </div>
+            <div id="dayOfYearLabel" class="mt-2 text-[11px] tracking-[0.2em] uppercase text-warmGray font-medium">
+              Day 001 / 365
+            </div>
+          </div>
+
+          <!-- Quote Section (Clean, No Tone Labels) -->
+          <div class="py-7 sm:py-8 text-center">
+            <blockquote id="nepaliQuoteText" class="deva-quote text-xl sm:text-[1.45rem] text-sumi font-devaSerif leading-relaxed">
+              <!-- Populated dynamically -->
+            </blockquote>
+
+            <!-- Optional English Reference Toggle -->
+            <div class="mt-5">
+              <button id="toggleTranslationBtn" class="inline-flex items-center gap-1.5 text-[11px] font-medium text-warmGray hover:text-sumi transition-colors py-1">
+                <svg id="translationChevron" class="w-3 h-3 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                <span id="toggleTranslationText">Show English reference</span>
+              </button>
+
+              <div id="translationWrapper" class="translation-wrapper">
+                <div class="translation-inner">
+                  <p id="englishQuoteText" class="pt-3 mt-2 text-xs sm:text-sm text-warmGray leading-relaxed border-t border-dashed border-perforation italic">
+                    <!-- Populated dynamically -->
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer Seal Stamps / Special Markers (Only shown when applicable) -->
+          <div id="markerBadgesContainer" class="flex flex-wrap items-center justify-center gap-2 min-h-[28px] mb-5"></div>
+
+          <!-- Bottom Tear-Off Action Bar -->
+          <div class="pt-4 border-t border-dashed border-perforation flex items-center justify-between gap-2">
+            <!-- Prev / Next -->
+            <div class="flex items-center gap-1.5">
+              <button id="prevDayBtn" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-riceWarm hover:bg-desk/70 border border-sumi/10 text-sumi text-xs font-medium transition-all active:scale-95">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+                <span>Prev</span>
+              </button>
+              <button id="nextDayBtn" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-riceWarm hover:bg-desk/70 border border-sumi/10 text-sumi text-xs font-medium transition-all active:scale-95">
+                <span>Next</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+
+            <!-- Sparkle (Oct 14), Heart Favorite & Copy -->
+            <div class="flex items-center gap-1.5">
+              <button id="sparkleBtn" class="hidden inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-gold/20 hover:bg-gold/30 border border-gold/50 text-goldDeep text-xs font-semibold transition-all active:scale-95">
+                <span>Celebrate</span> ✨
+              </button>
+
+              <button id="bookmarkBtn" class="p-2 rounded-lg bg-riceWarm hover:bg-cinnabarLight border border-sumi/10 text-warmGray hover:text-cinnabar transition-all active:scale-95" title="Bookmark quote">
+                <svg id="bookmarkIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </button>
+
+              <button id="copyBtn" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-sumi hover:bg-sumi/85 text-rice text-xs font-medium transition-all active:scale-95" title="Copy quote">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Copy</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </article>
+    </div>
+
+    <!-- Subtle Keyboard Hint -->
+    <p class="mt-7 text-[11px] text-warmGray hidden sm:block">
+      Use <kbd class="px-1.5 py-0.5 bg-rice border border-sumi/15 rounded text-[10px]">←</kbd> and <kbd class="px-1.5 py-0.5 bg-rice border border-sumi/15 rounded text-[10px]">→</kbd> to tear to the next day
+    </p>
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full max-w-3xl mx-auto px-4 py-4 text-center text-[11px] text-warmGray">
+    2027 好日曆 · Crafted softly for Shree
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-sumi text-rice text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
+    Copied
+  </div>
+
+  <!-- MODAL: 12-Month Calendar Drawer -->
+  <div id="calendarModal" class="hidden fixed inset-0 z-40 backdrop-blur-desk flex items-center justify-center p-4">
+    <div class="bg-rice w-full max-w-2xl max-h-[88vh] rounded-2xl border border-[#DFD8CA] shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-dashed border-perforation flex items-center justify-between bg-[#F3EEE4]">
+        <div>
+          <h3 class="text-base font-semibold text-sumi">2027 Calendar</h3>
+          <p class="text-xs text-warmGray">Select any day to tear open its page</p>
+        </div>
+        <button id="closeCalendarBtn" class="p-2 rounded-lg hover:bg-rice text-warmGray hover:text-sumi" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Month Strip -->
+      <div id="monthTabs" class="px-5 py-3 bg-riceWarm border-b border-sumi/8 flex items-center gap-1.5 overflow-x-auto"></div>
+
+      <!-- Legend & Month Theme -->
+      <div class="px-6 pt-4 pb-1 flex flex-wrap items-center justify-between gap-2">
+        <span id="calendarMonthTheme" class="text-xs font-medium text-sage font-deva"></span>
+        <div class="flex items-center gap-3 text-[10px] text-warmGray">
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-gold"></span>Oct 14</span>
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cinnabar"></span>Holiday / Special</span>
+        </div>
+      </div>
+
+      <!-- Grid -->
+      <div class="px-6 pb-6 pt-3 overflow-y-auto flex-1">
+        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold mb-2">
+          <div class="text-cinnabar">Sun</div>
+          <div class="text-warmGray">Mon</div>
+          <div class="text-warmGray">Tue</div>
+          <div class="text-warmGray">Wed</div>
+          <div class="text-warmGray">Thu</div>
+          <div class="text-warmGray">Fri</div>
+          <div class="text-cinnabar">Sat</div>
+        </div>
+        <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Search -->
+  <div id="searchModal" class="hidden fixed inset-0 z-40 backdrop-blur-desk flex items-start justify-center p-4 pt-16 sm:pt-24">
+    <div class="bg-rice w-full max-w-xl max-h-[75vh] rounded-2xl border border-[#DFD8CA] shadow-2xl flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-dashed border-perforation flex items-center gap-3 bg-[#F3EEE4]">
+        <svg class="w-4 h-4 text-warmGray ml-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="searchInput" type="text" placeholder="Search Nepali, English, month, or holiday..." class="flex-1 bg-transparent text-sm text-sumi placeholder:text-warmGray focus:outline-none" />
+        <button id="closeSearchBtn" class="px-2 py-1 rounded bg-rice text-warmGray text-xs font-medium">Esc</button>
+      </div>
+      <div id="searchResults" class="overflow-y-auto p-3 space-y-1.5 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- DRAWER: Favorites -->
+  <div id="favoritesDrawer" class="hidden fixed inset-0 z-40 backdrop-blur-desk flex justify-end">
+    <div class="bg-rice w-full max-w-md h-full shadow-2xl flex flex-col border-l border-[#DFD8CA]">
+      <div class="px-6 py-4 border-b border-dashed border-perforation flex items-center justify-between bg-[#F3EEE4]">
+        <div>
+          <h3 class="text-base font-semibold text-sumi">Saved Quotes</h3>
+          <p class="text-xs text-warmGray">Bookmarked pages kept in your browser</p>
+        </div>
+        <button id="closeFavoritesBtn" class="p-2 rounded-lg hover:bg-rice text-warmGray" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="favoritesList" class="p-4 space-y-3 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Excel Import -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-40 backdrop-blur-desk flex items-center justify-center p-4">
+    <div class="bg-rice w-full max-w-md rounded-2xl border border-[#DFD8CA] shadow-2xl p-6">
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <h3 class="text-base font-semibold text-sumi">Import Master Calendar</h3>
+          <p class="text-xs text-warmGray mt-0.5">Load all 365 days from your Excel file</p>
+        </div>
+        <button id="closeSettingsBtn" class="p-1.5 rounded-lg hover:bg-riceWarm text-warmGray" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <p class="text-xs text-warmGray leading-relaxed mb-4">
+        Select <code class="bg-riceWarm px-1.5 py-0.5 rounded text-sumi font-medium">2027_Nepali_Self_Healing_Calendar_Master.xlsx</code>. The app reads the <strong>365 Days Master</strong> sheet directly in your browser (ignoring any Tone column) and saves it locally.
+      </p>
+
+      <label class="block w-full border-2 border-dashed border-perforation hover:border-cinnabar/60 bg-riceWarm/70 hover:bg-cinnabarLight/30 rounded-xl p-6 text-center cursor-pointer transition-all">
+        <input id="excelFileInput" type="file" accept=".xlsx,.xls" class="hidden" />
+        <svg class="w-7 h-7 mx-auto text-cinnabar mb-2" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span class="block text-sm font-semibold text-sumi">Choose Excel File (.xlsx)</span>
+        <span class="block text-[11px] text-warmGray mt-1">Processed locally · Never uploaded</span>
+      </label>
+
+      <div id="importFeedback" class="hidden mt-4 p-3 rounded-xl text-xs font-medium"></div>
+
+      <div class="mt-5 pt-4 border-t border-dashed border-perforation flex items-center justify-between">
+        <button id="resetSampleBtn" class="text-xs text-warmGray hover:text-cinnabar font-medium transition-colors">
+          Reset to sample dataset
+        </button>
+        <button id="doneSettingsBtn" class="px-4 py-2 rounded-lg bg-sumi text-rice text-xs font-semibold hover:bg-sumi/85 transition-colors">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    const MONTHLY_THEMES = {
+      1: 'सुरुवात र उज्यालो · Beginnings & Light',
+      2: 'माया र कोमलता · Love & Gentleness',
+      3: 'सन्तुलन र धैर्य · Balance & Patience',
+      4: 'नयाँ पालुवा र आशा · Renewal & Hope',
+      5: 'आत्म–स्वीकृति र शान्ति · Self-Acceptance & Peace',
+      6: 'साहस र स्पष्टता · Courage & Clarity',
+      7: 'विश्राम र उपचार · Rest & Healing',
+      8: 'सम्बन्ध र कृतज्ञता · Connection & Gratitude',
+      9: 'परिवर्तन र समर्पण · Letting Go & Flow',
+      10: 'उत्सव र आत्म–गौरव · Celebration & Inner Radiance',
+      11: 'प्रकाश र न्यानोपन · Light & Warmth',
+      12: 'समिक्षा र पूर्णता · Reflection & Wholeness',
+    };
+
+    const MONTH_NAMES = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const MONTH_NP = [
+      'जनवरी', 'फेब्रुअरी', 'मार्च', 'अप्रिल', 'मे', 'जुन',
+      'जुलाई', 'अगस्ट', 'सेप्टेम्बर', 'अक्टोबर', 'नोभेम्बर', 'डिसेम्बर'
+    ];
+    const WEEKDAYS_EN = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    const WEEKDAYS_NP = ['आइत', 'सोम', 'मंगल', 'बुध', 'बिहि', 'शुक्र', 'शनि'];
+
+    // Representative pre-loaded sample quotes
+    const SAMPLE_QUOTES = {
+      1: {
+        day: 1, date: '2027-01-01', month: 1, theme: MONTHLY_THEMES[1],
+        nepali: 'नयाँ वर्षले तिमीलाई सिद्ध हुन होइन, आफ्नै गतिमा कोमल भएर बाँच्न सिकाओस्। आजको पहिलो सास नै एउटा सुन्दर सुरुवात हो।',
+        english: 'May the new year not ask you to be perfect, but to live gently at your own pace. Your very first breath today is already a beautiful beginning.',
+        hkHoliday: "New Year's Day · नयाँ वर्ष",
+      },
+      2: {
+        day: 2, date: '2027-01-02', month: 1, theme: MONTHLY_THEMES[1],
+        nepali: 'बिहानीको घामले झ्यालबाट चिहाएझैं, आशा पनि सधैं सानो बाटो खोजेर मनभित्र पस्छ। ढोका अलिकति खुला राख।',
+        english: 'Just as morning sunlight peeks through the window, hope always finds a small path into the heart. Leave the door just a little open.',
+      },
+      3: {
+        day: 3, date: '2027-01-03', month: 1, theme: MONTHLY_THEMES[1],
+        nepali: 'आराम गर्नु समय खेर फाल्नु होइन। आज अलिकति सुस्त हिँड्न र आफूलाई धन्यवाद भन्न अनुमति देऊ।',
+        english: 'Resting is not wasting time. Give yourself permission to walk a little slower today and thank yourself for how far you have come.',
+      },
+      4: {
+        day: 4, date: '2027-01-04', month: 1, theme: MONTHLY_THEMES[1],
+        nepali: 'जसरी नदीले ढुंगासँग लड्दैन, बरु सुस्तरी बाटो बनाउँछ, तिमी पनि आजका चुनौतीहरूसँग कोमल बनेर बग।',
+        english: 'Just as a river does not fight the stone but gently shapes its path around it, flow softly through whatever challenges today brings.',
+      },
+      5: {
+        day: 5, date: '2027-01-05', month: 1, theme: MONTHLY_THEMES[1],
+        nepali: 'सबै उत्तरहरू आजै जान्न जरुरी छैन। एउटा सानो, इमान्दार कदम चाल — बाँकी बाटो आफैं देखिँदै जान्छ।',
+        english: 'You do not need to know every answer today. Take one small, honest step — the rest of the path will reveal itself as you walk.',
+      },
+      45: {
+        day: 45, date: '2027-02-14', month: 2, theme: MONTHLY_THEMES[2],
+        nepali: 'तिमी माया पाउन लायक छौ — कुनै सर्त बिना, कुनै प्रयास बिना, केवल तिमी हुनुको कारणले। आज आफूलाई पनि त्यही न्यानो अँगालो देऊ।',
+        english: 'You are worthy of love — without conditions, without proving yourself, simply for being who you are. Give yourself that same warm embrace today.',
+        personalLabel: "Valentine's Day · प्रेम दिवस",
+      },
+      51: {
+        day: 51, date: '2027-02-20', month: 2, theme: MONTHLY_THEMES[2],
+        nepali: 'पूर्णिमाको लालटिनझैं तिम्रो मनमा न्यानो उज्यालो बलिरहोस्, जहाँबाट माया र शान्ति सधैं बगिरहोस्।',
+        english: 'Like a lantern glowing on a full-moon night, may a warm light burn softly inside your heart, radiating love and peace.',
+        personalLabel: 'Yuanxiao Lantern Festival · लालटिन पूर्णिमा',
+      },
+      104: {
+        day: 104, date: '2027-04-14', month: 4, theme: MONTHLY_THEMES[4],
+        nepali: 'नयाँ साल २०८४ ले तिम्रो जीवनमा हल्कापन, हाँसो र सन्तुष्टि ल्याओस्। पुराना भारीहरू यहीँ बिसाएर नयाँ बिहानीलाई स्वागत गर।',
+        english: 'May Nepali New Year 2084 bring lightness, laughter, and quiet contentment into your life. Set down old burdens and welcome the new morning.',
+        nepalHoliday: 'Nepali New Year 2084 · नयाँ वर्ष २०८४',
+      },
+      220: {
+        day: 220, date: '2027-08-08', month: 8, theme: MONTHLY_THEMES[8],
+        nepali: 'साँचो सम्बन्धले तिमीलाई बदल्न खोज्दैन, तिमीलाई अझ गहिरिएर फुल्न मद्दत गर्छ। आज त्यो कोमल साथको कदर गर।',
+        english: 'True connection never asks you to shrink; it helps you bloom even more deeply. Cherish that gentle companionship today.',
+        personalLabel: 'Qixi Festival · प्रेम र मिलनको दिन',
+      },
+      287: {
+        day: 287, date: '2027-10-14', month: 10, theme: MONTHLY_THEMES[10],
+        nepali: 'तिमी जन्मेको यो दिन केवल पात्रोको एउटा मिति होइन — यो संसार अलि कोमल, अलि उज्यालो र अलि पूर्ण भएको दिन हो। जन्मदिनको असीम शुभकामना, श्री। तिमी सधैं यसरी नै मुस्कुराइरहू।',
+        english: 'The day you were born is not just a date on the calendar — it is the day the world became softer, brighter, and more whole. Endless birthday wishes, Shree. May you always keep shining with this quiet grace.',
+        markerType: 'GOLD FOIL / BIG DAY',
+        personalLabel: "श्रीको जन्मदिन · Shree's Birthday",
+      },
+      359: {
+        day: 359, date: '2027-12-25', month: 12, theme: MONTHLY_THEMES[12],
+        nepali: 'जाडोको चिसो साँझमा न्यानो चिया र मायालु मुस्कान नै सबैभन्दा ठूलो उपहार हो। आजको शान्तिलाई मनभरि साँच।',
+        english: 'On a crisp winter evening, warm tea and a loving smile are the greatest gifts of all. Hold today’s peace close to your heart.',
+        hkHoliday: 'Christmas Day · क्रिसमस दिवस',
+      },
+    };
+
+    const STORAGE_DATA_KEY = 'shree_2027_calendar_data_v2';
+    const STORAGE_FAVS_KEY = 'shree_2027_favorites_v2';
+    const STORAGE_SOURCE_KEY = 'shree_2027_data_source_v2';
+
+    let calendarData = {};
+    let favorites = [];
+    let currentDay = 1;
+    let activeCalendarMonth = 1;
+    let showTranslation = false;
+
+    function dayNumToDate(dayNum) {
+      const d = new Date(2027, 0, 1);
+      d.setDate(d.getDate() + (dayNum - 1));
+      return d;
+    }
+
+    function toISODate(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getEntry(dayNum) {
+      const clamped = Math.max(1, Math.min(365, dayNum));
+      if (calendarData[clamped]) return calendarData[clamped];
+
+      const d = dayNumToDate(clamped);
+      const month = d.getMonth() + 1;
+      return {
+        day: clamped,
+        date: toISODate(d),
+        month,
+        theme: MONTHLY_THEMES[month],
+        nepali: 'आजको दिनलाई कोमलताले अँगाल। तिमीले सास फेरिरहेकी छौ, यही नै पर्याप्त छ।',
+        english: 'Embrace today with gentleness. You are breathing, you are here, and that is enough.',
+        markerType: clamped === 287 ? 'GOLD FOIL / BIG DAY' : '',
+        personalLabel: clamped === 287 ? "श्रीको जन्मदिन · Shree's Birthday" : '',
+      };
+    }
+
+    function loadInitialState() {
+      try {
+        favorites = JSON.parse(localStorage.getItem(STORAGE_FAVS_KEY) || '[]');
+        if (!Array.isArray(favorites)) favorites = [];
+      } catch { favorites = []; }
+
+      try {
+        const savedData = localStorage.getItem(STORAGE_DATA_KEY);
+        const sourceName = localStorage.getItem(STORAGE_SOURCE_KEY);
+        if (savedData) {
+          calendarData = JSON.parse(savedData);
+          updateStatusBanner(`Full Excel loaded · ${sourceName || '365 Days Master'} (${Object.keys(calendarData).length} days)`);
+        } else {
+          calendarData = { ...SAMPLE_QUOTES };
+          updateStatusBanner('Sample dataset loaded · Import .xlsx for all 365 days');
+        }
+      } catch {
+        calendarData = { ...SAMPLE_QUOTES };
+      }
+
+      currentDay = getTodayIn2027OrJan1();
+      activeCalendarMonth = dayNumToDate(currentDay).getMonth() + 1;
+      updateFavBadge();
+    }
+
+    function getTodayIn2027OrJan1() {
+      const now = new Date();
+      if (now.getFullYear() === 2027) {
+        const start = new Date(2027, 0, 0);
+        return Math.max(1, Math.min(365, Math.floor((now - start) / 86400000)));
+      }
+      return 1;
+    }
+
+    function updateStatusBanner(text) {
+      document.getElementById('datasetStatusText').textContent = text;
+    }
+
+    function renderDay(dayNum, animate = true) {
+      currentDay = Math.max(1, Math.min(365, dayNum));
+      const entry = getEntry(currentDay);
+      const d = dayNumToDate(currentDay);
+      const wd = d.getDay();
+      const isWeekend = wd === 0 || wd === 6;
+      const hasHoliday = Boolean(entry.hkHoliday || entry.nepalHoliday);
+      const isOct14 = currentDay === 287 || (entry.markerType && entry.markerType.toUpperCase().includes('GOLD'));
+
+      const card = document.getElementById('quoteCard');
+      if (animate) {
+        card.classList.remove('sheet-flip');
+        void card.offsetWidth;
+        card.classList.add('sheet-flip');
+      }
+
+      // Gold Foil theme for Oct 14
+      if (isOct14) {
+        card.classList.add('gold-foil-sheet');
+        card.classList.remove('tear-sheet', 'border-[#DFD8CA]');
+        document.getElementById('sparkleBtn').classList.remove('hidden');
+      } else {
+        card.classList.remove('gold-foil-sheet');
+        card.classList.add('tear-sheet', 'border-[#DFD8CA]');
+        document.getElementById('sparkleBtn').classList.add('hidden');
+      }
+
+      // Header metadata
+      document.getElementById('monthlyThemeLabel').textContent = entry.theme || MONTHLY_THEMES[entry.month] || '';
+      document.getElementById('monthLabelEn').textContent = MONTH_NAMES[d.getMonth()];
+      document.getElementById('monthLabelNp').textContent = MONTH_NP[d.getMonth()];
+
+      const weekdayEl = document.getElementById('weekdayLabel');
+      weekdayEl.textContent = `${WEEKDAYS_EN[wd]} · ${WEEKDAYS_NP[wd]}`;
+      weekdayEl.className = `text-xs sm:text-sm font-semibold tracking-wider uppercase ${
+        isOct14 ? 'text-goldDeep' : (isWeekend || hasHoliday) ? 'text-cinnabar' : 'text-sumi'
+      }`;
+
+      // Hero Day Numeral
+      const heroEl = document.getElementById('heroDayNum');
+      heroEl.textContent = d.getDate();
+      heroEl.className = `font-serif text-[5.5rem] sm:text-[6.8rem] leading-none font-bold tracking-tight select-none ${
+        isOct14 ? 'text-goldDeep' : (isWeekend || hasHoliday) ? 'text-cinnabar' : 'text-sumi'
+      }`;
+
+      document.getElementById('dayOfYearLabel').textContent = `DAY ${String(currentDay).padStart(3, '0')} / 365`;
+
+      // Quote Content (NO tone badge/label)
+      document.getElementById('nepaliQuoteText').textContent = entry.nepali || '';
+      document.getElementById('englishQuoteText').textContent = entry.english || '';
+
+      // Seal-style footer stamps
+      const badges = document.getElementById('markerBadgesContainer');
+      badges.innerHTML = '';
+
+      if (isOct14) {
+        badges.appendChild(createSealStamp(entry.personalLabel || "श्रीको जन्मदिन · Shree's Birthday", 'text-goldDeep bg-goldLight/80 seal-stamp-rotated'));
+      } else if (entry.personalLabel) {
+        badges.appendChild(createSealStamp(entry.personalLabel, 'text-cinnabar bg-cinnabarLight/60 seal-stamp-rotated'));
+      }
+      if (entry.hkHoliday) {
+        badges.appendChild(createSealStamp(`HK · ${entry.hkHoliday}`, 'text-cinnabar bg-cinnabarLight/40'));
+      }
+      if (entry.nepalHoliday) {
+        badges.appendChild(createSealStamp(`NP · ${entry.nepalHoliday}`, 'text-cinnabar bg-cinnabarLight/40'));
+      }
+
+      updateTranslationUI();
+      updateBookmarkButtonUI();
+    }
+
+    function createSealStamp(text, classes) {
+      const span = document.createElement('span');
+      span.className = `seal-stamp text-[11px] font-deva ${classes}`;
+      span.textContent = text;
+      return span;
+    }
+
+    function updateTranslationUI() {
+      const wrapper = document.getElementById('translationWrapper');
+      const text = document.getElementById('toggleTranslationText');
+      const chevron = document.getElementById('translationChevron');
+      if (showTranslation) {
+        wrapper.classList.add('open');
+        text.textContent = 'Hide English reference';
+        chevron.classList.add('rotate-180');
+      } else {
+        wrapper.classList.remove('open');
+        text.textContent = 'Show English reference';
+        chevron.classList.remove('rotate-180');
+      }
+    }
+
+    function updateBookmarkButtonUI() {
+      const isSaved = favorites.includes(currentDay);
+      const icon = document.getElementById('bookmarkIcon');
+      const btn = document.getElementById('bookmarkBtn');
+      if (isSaved) {
+        icon.setAttribute('fill', 'currentColor');
+        btn.classList.add('text-cinnabar', 'bg-cinnabarLight', 'border-cinnabar/30');
+        btn.classList.remove('text-warmGray', 'bg-riceWarm', 'border-sumi/10');
+      } else {
+        icon.setAttribute('fill', 'none');
+        btn.classList.remove('text-cinnabar', 'bg-cinnabarLight', 'border-cinnabar/30');
+        btn.classList.add('text-warmGray', 'bg-riceWarm', 'border-sumi/10');
+      }
+    }
+
+    function updateFavBadge() {
+      const badge = document.getElementById('favCountBadge');
+      if (favorites.length > 0) {
+        badge.textContent = favorites.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function toggleFavorite() {
+      const idx = favorites.indexOf(currentDay);
+      if (idx === -1) {
+        favorites.push(currentDay);
+        favorites.sort((a, b) => a - b);
+        showToast('Saved to Favorites');
+      } else {
+        favorites.splice(idx, 1);
+        showToast('Removed from Favorites');
+      }
+      localStorage.setItem(STORAGE_FAVS_KEY, JSON.stringify(favorites));
+      updateBookmarkButtonUI();
+      updateFavBadge();
+    }
+
+    function copyCurrentQuote() {
+      const entry = getEntry(currentDay);
+      const d = dayNumToDate(currentDay);
+      const dateStr = `${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, 2027`;
+      const text = `${entry.nepali}\n\n"${entry.english}"\n— ${dateStr}`;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Quote copied');
+      } catch {
+        showToast('Could not copy');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2100);
+    }
+
+    function triggerSparkles(originEl) {
+      const rect = originEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const symbols = ['✨', '⭐', '💛', '✦'];
+      for (let i = 0; i < 16; i++) {
+        const el = document.createElement('span');
+        el.className = 'sparkle-particle text-lg';
+        el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.4;
+        const dist = 55 + Math.random() * 130;
+        el.style.left = `${cx}px`;
+        el.style.top = `${cy}px`;
+        el.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        el.style.setProperty('--ty', `${Math.sin(angle) * dist - 35}px`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1450);
+      }
+    }
+
+    function renderCalendarModal() {
+      const tabsEl = document.getElementById('monthTabs');
+      tabsEl.innerHTML = '';
+      for (let m = 1; m <= 12; m++) {
+        const btn = document.createElement('button');
+        const active = m === activeCalendarMonth;
+        btn.className = `px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
+          active ? 'bg-sumi text-rice' : 'text-warmGray hover:bg-rice'
+        }`;
+        btn.textContent = MONTH_SHORT[m - 1];
+        btn.onclick = () => {
+          activeCalendarMonth = m;
+          renderCalendarModal();
+        };
+        tabsEl.appendChild(btn);
+      }
+
+      document.getElementById('calendarMonthTheme').textContent = MONTHLY_THEMES[activeCalendarMonth];
+
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+      const firstDay = new Date(2027, activeCalendarMonth - 1, 1);
+      const daysInMonth = new Date(2027, activeCalendarMonth, 0).getDate();
+
+      for (let i = 0; i < firstDay.getDay(); i++) {
+        grid.appendChild(document.createElement('div'));
+      }
+
+      const jan1 = new Date(2027, 0, 1);
+      for (let day = 1; day <= daysInMonth; day++) {
+        const d = new Date(2027, activeCalendarMonth - 1, day);
+        const dayNum = Math.round((d - jan1) / 86400000) + 1;
+        const entry = calendarData[dayNum] || {};
+        const isCurrent = dayNum === currentDay;
+        const isOct14 = dayNum === 287;
+        const isSpecial = Boolean(entry.hkHoliday || entry.nepalHoliday || entry.personalLabel);
+        const isWeekend = d.getDay() === 0 || d.getDay() === 6;
+
+        const cell = document.createElement('button');
+        cell.className = `h-12 sm:h-14 rounded-xl border flex flex-col items-center justify-center transition-all active:scale-95 ${
+          isOct14
+            ? 'bg-goldLight border-gold text-goldDeep font-bold'
+            : isCurrent
+              ? 'bg-sumi text-rice border-sumi font-semibold'
+              : 'bg-riceWarm/60 hover:bg-white border-sumi/8 ' + (isWeekend || isSpecial ? 'text-cinnabar' : 'text-sumi')
+        }`;
+
+        cell.innerHTML = `<span class="text-xs sm:text-sm">${day}</span>`;
+        const dotRow = document.createElement('div');
+        dotRow.className = 'h-1.5 mt-1 flex items-center gap-0.5';
+        if (isOct14) dotRow.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-gold"></span>';
+        else if (isSpecial) dotRow.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-cinnabar"></span>';
+        cell.appendChild(dotRow);
+
+        cell.onclick = () => {
+          renderDay(dayNum);
+          closeModal('calendarModal');
+        };
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderSearchResults(query) {
+      const container = document.getElementById('searchResults');
+      container.innerHTML = '';
+      const q = (query || '').trim().toLowerCase();
+      const matches = [];
+
+      for (let dayNum = 1; dayNum <= 365; dayNum++) {
+        const entry = calendarData[dayNum];
+        if (!entry) continue;
+        if (!q) matches.push(entry);
+        else {
+          const hay = [
+            entry.nepali, entry.english, entry.theme,
+            entry.personalLabel, entry.hkHoliday, entry.nepalHoliday,
+            MONTH_NAMES[entry.month - 1], entry.date
+          ].filter(Boolean).join(' ').toLowerCase();
+          if (hay.includes(q)) matches.push(entry);
+        }
+      }
+
+      if (matches.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-xs text-warmGray">No quotes matched "${query}".</div>`;
+        return;
+      }
+
+      matches.slice(0, 40).forEach(entry => {
+        const d = dayNumToDate(entry.day);
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left p-3 rounded-xl hover:bg-riceWarm transition-colors border border-transparent hover:border-sumi/8';
+        btn.innerHTML = `
+          <div class="flex items-center justify-between text-[11px] text-warmGray mb-1">
+            <span class="font-semibold">${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, 2027</span>
+            <span class="text-cinnabar font-medium">${entry.personalLabel || entry.hkHoliday || entry.nepalHoliday || ''}</span>
+          </div>
+          <p class="text-sm font-deva text-sumi line-clamp-1">${entry.nepali}</p>
+          <p class="text-xs text-warmGray line-clamp-1 mt-0.5 italic">${entry.english || ''}</p>
+        `;
+        btn.onclick = () => {
+          renderDay(entry.day);
+          closeModal('searchModal');
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderFavoritesDrawer() {
+      const list = document.getElementById('favoritesList');
+      list.innerHTML = '';
+
+      if (favorites.length === 0) {
+        list.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center p-6 text-warmGray">
+            <p class="text-sm font-medium text-sumi">No saved quotes yet</p>
+            <p class="text-xs mt-1">Tap the heart icon on any page to keep it here.</p>
+          </div>`;
+        return;
+      }
+
+      favorites.forEach(dayNum => {
+        const entry = getEntry(dayNum);
+        const d = dayNumToDate(dayNum);
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-xl bg-riceWarm/70 border border-sumi/8 hover:border-sumi/20 transition-all cursor-pointer';
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-[11px] text-warmGray mb-1.5">
+            <span class="font-semibold">${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, 2027</span>
+            <button data-remove="${dayNum}" class="text-warmGray hover:text-cinnabar px-1.5 py-0.5 text-xs">✕</button>
+          </div>
+          <p class="text-sm font-deva text-sumi leading-relaxed">${entry.nepali}</p>
+          <p class="text-xs text-warmGray italic mt-2">${entry.english || ''}</p>
+        `;
+        card.addEventListener('click', (e) => {
+          if (e.target.dataset.remove) {
+            e.stopPropagation();
+            favorites = favorites.filter(f => f !== Number(e.target.dataset.remove));
+            localStorage.setItem(STORAGE_FAVS_KEY, JSON.stringify(favorites));
+            updateFavBadge();
+            updateBookmarkButtonUI();
+            renderFavoritesDrawer();
+            return;
+          }
+          renderDay(dayNum);
+          closeModal('favoritesDrawer');
+        });
+        list.appendChild(card);
+      });
+    }
+
+    function handleExcelUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const feedback = document.getElementById('importFeedback');
+      feedback.className = 'mt-4 p-3 rounded-xl text-xs font-medium bg-riceWarm text-warmGray';
+      feedback.textContent = 'Reading Excel workbook...';
+      feedback.classList.remove('hidden');
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const sheetName = workbook.SheetNames.find(n => n.toLowerCase().includes('365')) || workbook.SheetNames[0];
+          const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: '' });
+
+          const parsed = {};
+          let count = 0;
+
+          rows.forEach((row, index) => {
+            const getVal = (...keys) => {
+              for (const k of keys) {
+                const match = Object.keys(row).find(rk => rk.trim().toLowerCase() === k.toLowerCase());
+                if (match && row[match] !== '') return String(row[match]).trim();
+              }
+              return '';
+            };
+
+            const dayNum = parseInt(getVal('Day', 'Day #', 'Day Number', 'Day of Year'), 10) || (index + 1);
+            if (dayNum < 1 || dayNum > 365) return;
+
+            const nepali = getVal('Nepali Quote', 'Quote (NP)', 'Quote', 'Nepali');
+            if (!nepali) return;
+
+            const d = dayNumToDate(dayNum);
+            const month = d.getMonth() + 1;
+
+            parsed[dayNum] = {
+              day: dayNum,
+              date: getVal('Date') || toISODate(d),
+              month,
+              theme: getVal('Monthly Theme', 'Theme') || MONTHLY_THEMES[month],
+              nepali,
+              english: getVal('English Reference', 'English', 'Translation'),
+              markerType: getVal('Marker Type', 'Marker', 'Special'),
+              personalLabel: getVal('Personal / Valentine (EN/NP)', 'Personal / Valentine', 'Personal', 'Valentine'),
+              hkHoliday: getVal('HK Holiday (EN/NP)', 'HK Holiday'),
+              nepalHoliday: getVal('Nepal Holiday (EN/NP)', 'Nepal Holiday'),
+            };
+            count++;
+          });
+
+          if (count === 0) throw new Error('No valid quote rows found in the sheet.');
+
+          calendarData = parsed;
+          localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(calendarData));
+          localStorage.setItem(STORAGE_SOURCE_KEY, file.name);
+
+          feedback.className = 'mt-4 p-3 rounded-xl text-xs font-medium bg-sageLight text-sage border border-sage/30';
+          feedback.textContent = `Loaded ${count} days from "${sheetName}" and saved locally.`;
+          updateStatusBanner(`Full Excel loaded · ${file.name} (${count} days)`);
+          renderDay(currentDay);
+        } catch (err) {
+          feedback.className = 'mt-4 p-3 rounded-xl text-xs font-medium bg-cinnabarLight text-cinnabar border border-cinnabar/30';
+          feedback.textContent = `Import error: ${err.message}`;
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadInitialState();
+      renderDay(currentDay, false);
+
+      document.getElementById('prevDayBtn').onclick = () => renderDay(currentDay - 1);
+      document.getElementById('nextDayBtn').onclick = () => renderDay(currentDay + 1);
+      document.getElementById('todayBtn').onclick = () => renderDay(getTodayIn2027OrJan1());
+      document.getElementById('brandHomeBtn').onclick = () => renderDay(getTodayIn2027OrJan1());
+      document.getElementById('jumpOct14Btn').onclick = () => {
+        renderDay(287);
+        setTimeout(() => triggerSparkles(document.getElementById('jumpOct14Btn')), 180);
+      };
+
+      document.getElementById('toggleTranslationBtn').onclick = () => {
+        showTranslation = !showTranslation;
+        updateTranslationUI();
+      };
+      document.getElementById('bookmarkBtn').onclick = toggleFavorite;
+      document.getElementById('copyBtn').onclick = copyCurrentQuote;
+      document.getElementById('sparkleBtn').onclick = (e) => triggerSparkles(e.currentTarget);
+
+      document.getElementById('openCalendarBtn').onclick = () => {
+        activeCalendarMonth = dayNumToDate(currentDay).getMonth() + 1;
+        renderCalendarModal();
+        openModal('calendarModal');
+      };
+      document.getElementById('closeCalendarBtn').onclick = () => closeModal('calendarModal');
+
+      document.getElementById('openSearchBtn').onclick = () => {
+        openModal('searchModal');
+        renderSearchResults('');
+        setTimeout(() => document.getElementById('searchInput').focus(), 50);
+      };
+      document.getElementById('closeSearchBtn').onclick = () => closeModal('searchModal');
+      document.getElementById('searchInput').addEventListener('input', (e) => renderSearchResults(e.target.value));
+
+      document.getElementById('openFavoritesBtn').onclick = () => {
+        renderFavoritesDrawer();
+        openModal('favoritesDrawer');
+      };
+      document.getElementById('closeFavoritesBtn').onclick = () => closeModal('favoritesDrawer');
+
+      document.getElementById('openSettingsBtn').onclick = () => openModal('settingsModal');
+      document.getElementById('closeSettingsBtn').onclick = () => closeModal('settingsModal');
+      document.getElementById('doneSettingsBtn').onclick = () => closeModal('settingsModal');
+      document.getElementById('excelFileInput').addEventListener('change', handleExcelUpload);
+      document.getElementById('resetSampleBtn').onclick = () => {
+        localStorage.removeItem(STORAGE_DATA_KEY);
+        localStorage.removeItem(STORAGE_SOURCE_KEY);
+        calendarData = { ...SAMPLE_QUOTES };
+        updateStatusBanner('Sample dataset loaded · Import .xlsx for all 365 days');
+        renderDay(currentDay);
+        showToast('Reset to sample dataset');
+        closeModal('settingsModal');
+      };
+
+      ['calendarModal', 'searchModal', 'favoritesDrawer', 'settingsModal'].forEach(id => {
+        document.getElementById(id).addEventListener('click', (e) => {
+          if (e.target.id === id) closeModal(id);
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        if (e.key === 'Escape') ['calendarModal', 'searchModal', 'favoritesDrawer', 'settingsModal'].forEach(closeModal);
+        if (e.key === 'ArrowLeft') renderDay(currentDay - 1);
+        if (e.key === 'ArrowRight') renderDay(currentDay + 1);
+      });
+
+      let touchStartX = 0;
+      const card = document.getElementById('quoteCard');
+      card.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+      card.addEventListener('touchend', (e) => {
+        const diff = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(diff) > 55) renderDay(diff < 0 ? currentDay + 1 : currentDay - 1);
+      }, { passive: true });
+    });
+  </script>
+</body>
+</html>
